@@ -740,7 +740,7 @@ function startGame() {
     if (room) {
       game.players[0].appearance = normalizeAppearance(selectedAppearance());
       game.players[1].appearance = normalizeAppearance(remotePacket.appearance);
-    } else game.player.appearance = normalizeAppearance(selectedAppearance());
+    } else { game.player.character = character; game.player.appearance = normalizeAppearance(selectedAppearance()); }
     if (wonderlandIndex !== null) prepareWonderlandGame(game, wonderlandIndex);
     if (adventureIndex !== null) {
       if (adventureLaunching) {
