@@ -42,6 +42,7 @@ export async function discoverCharacters(directory) {
       for (const pose of RUN_POSES) poses[pose] = await image(config.poses[pose]);
       if (new Set(RUN_POSES.map(pose => imageSizes.get(config.poses[pose]))).size !== 1) fail('De vier loopframes moeten dezelfde canvasafmetingen hebben.');
     }
+    if (Object.hasOwn(config.poses || {}, 'dash')) poses.dash = await image(config.poses.dash);
     profiles.push({ id: config.id, name: config.name.trim(), portrait, views: { side: { poses, frame: 'side' }, front: { poses, frame: 'idle' } } });
   }
   if (!profiles.length) throw new Error('Geen karakters gevonden. Voeg een map met character.json toe.');

@@ -1,8 +1,9 @@
 export const REQUIRED_POSES = ['idle', 'side', 'run', 'jump', 'victory', 'land', 'ride'];
 export const RUN_POSES = ['run-1', 'run-2', 'run-3', 'run-4'];
 
-export function characterPose(poses, { won = false, landing = 0, airborne = false, running = false, front = false, time = 0, reducedMotion = false } = {}) {
+export function characterPose(poses, { won = false, landing = 0, airborne = false, running = false, front = false, time = 0, reducedMotion = false, dashing = false } = {}) {
   if (won) return 'victory';
+  if (poses.dash && dashing) return 'dash';
   if (landing > .04) return 'land';
   if (airborne) return 'jump';
   if (!running) return front ? 'idle' : 'side';

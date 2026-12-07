@@ -268,7 +268,7 @@ export function createGame(level, { random = Math.random } = {}) {
   const start = structureTiles('start').flatMap(id=>positions(level,id))[0];
   if (!start || !structureTiles('finish').flatMap(id=>positions(level,id)).length) throw new Error('Plaats eerst een startplek én een finishvlag.');
   const tiles = clone(level.tiles);
-  const player = { vineId: null, vineGrip: 0, vineCooldown: 0, inkTime: 0, inkX: 0, inkY: 0, blowTime: 0, x: start.x * TILE + 5, y: start.y * TILE + 4, w: 22, h: 28, vx: 0, vy: 0, grounded: false, fallDistance: 0, parachute: false, coyote: 0, buffer: 0, facing: 1, shield: false, shellHelmet: false, invincible: 0, star: 0, rainbow: 0, rainbowShoes: false, rainbowFart: 0, fartTrail: [], fartLength: 320, trail: [], trailTime: 0, cat: false, instinct: 0, instinctCooldown: 0, instinctX: 0, pipeCooldown: 0, pipeHeld: false, swimCooldown: 0, coins: 0, safeSpot: { x: start.x * TILE + 5, y: start.y * TILE + 4 }, helperGift: null, rocketStage: null, rocketFuse: 0, rocketTime: 0, rocketDuration: 0, rocketStartX: 0, rocketStartY: 0, rocketDirection: 1, rocketLastCount: 6, fire: false, ice: false, bubblegun: false, fireCooldown: 0, mounted: null, mountCooldown: 0 };
+  const player = { vineId: null, vineGrip: 0, vineCooldown: 0, inkTime: 0, inkX: 0, inkY: 0, blowTime: 0, x: start.x * TILE + 5, y: start.y * TILE + 4, w: 22, h: 28, vx: 0, vy: 0, grounded: false, fallDistance: 0, parachute: false, coyote: 0, buffer: 0, facing: 1, shield: false, shellHelmet: false, invincible: 0, star: 0, rainbow: 0, rainbowShoes: false, rainbowFart: 0, fartTrail: [], fartLength: 320, trail: [], trailTime: 0, cat: false, instinct: 0, instinctCooldown: 0, instinctX: 0, pipeCooldown: 0, pipeHeld: false, swimCooldown: 0, riftTime: 0, riftCooldown: 0, lastSpecial: false, coins: 0, safeSpot: { x: start.x * TILE + 5, y: start.y * TILE + 4 }, helperGift: null, rocketStage: null, rocketFuse: 0, rocketTime: 0, rocketDuration: 0, rocketStartX: 0, rocketStartY: 0, rocketDirection: 1, rocketLastCount: 6, fire: false, ice: false, bubblegun: false, fireCooldown: 0, mounted: null, mountCooldown: 0 };
   const enemies = Object.keys(enemyKinds).map(Number).flatMap(id => positions(level, id).map(({ x, y }) => {
     const kind = enemyKinds[id], profile = enemyProfile({kind,tileId:id}), width = kind === 'centipede' ? (level.enemyDesigns?.find(e => e.x === x && e.y === y)?.design.length ?? 4) * 24 : profile.size[0];
     const height = profile.size[1];
@@ -1064,6 +1064,14 @@ export function stepGame(game, input, dt = 1 / 120, advanceWorld = true) {
   if (advanceWorld) stepWonderExits(game,dt);
   p.wonderSlow=Math.max(0,(p.wonderSlow||0)-dt);
   input = stepWonderMagic(game, input, dt, canOccupy);
+  const specialPressed = !!input.special && !p.lastSpecial;
+  p.lastSpecial = !!input.special;
+  if (specialPressed && p.character === 'vesper' && p.riftCooldown <= 0 && !p.mounted && p.respawn <= 0 && p.rocketStage !== 'flight') {
+    if (input.left !== input.right) p.facing = input.left ? -1 : 1;
+    p.riftTime = .22; p.riftCooldown = 4.5; p.vx = p.facing * 620;
+    p.invincible = Math.max(p.invincible, .30); p.grounded = false; p.jumpCut = false;
+    game.events.push('rift');
+  }
   if (advanceWorld) for (const enemy of game.enemies) if (enemy.alive && enemy.kind === 'centipede') updateEnemy(game, enemy, dt);
   const ride = game.enemies.find(e => e.alive && e.kind === 'centipede' && p.grounded && Math.abs(p.y + p.h - (e.previousY ?? e.y)) < 2 && p.x + p.w > (e.previousX ?? e.x) && p.x < (e.previousX ?? e.x) + e.w);
   if (ride) { p.x += ride.x - (ride.previousX ?? ride.x); p.y += ride.y - (ride.previousY ?? ride.y); }
@@ -1071,6 +1079,7 @@ export function stepGame(game, input, dt = 1 / 120, advanceWorld = true) {
   p.inkTime = Math.max(0,(p.inkTime || 0)-dt); p.blowTime = Math.max(0,(p.blowTime || 0)-dt);
   p.invincible = Math.max(0, p.invincible - dt);
   p.star = Math.max(0, p.star - dt); p.fireCooldown = Math.max(0, p.fireCooldown - dt); p.mountCooldown = Math.max(0, p.mountCooldown - dt);
+  p.riftTime = Math.max(0, (p.riftTime || 0) - dt); p.riftCooldown = Math.max(0, (p.riftCooldown || 0) - dt);
   p.rainbowFart = Math.max(0, (p.rainbowFart || 0) - dt);
   p.rainbow = p.rainbow - dt > 1e-8 ? p.rainbow - dt : 0; p.pipeCooldown = Math.max(0, p.pipeCooldown - dt);
   p.swimCooldown = Math.max(0, (p.swimCooldown || 0) - dt);
@@ -1135,7 +1144,7 @@ export function stepGame(game, input, dt = 1 / 120, advanceWorld = true) {
     game.lastJump = !!input.jump;
     const direction = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const sliding = p.grounded && p.slope;
-    const target = (sliding ? p.slope * (underwater ? structureSetting(p.slopeTile,'waterSlideSpeed',150) : structureSetting(p.slopeTile,'slideSpeed',300)) + direction * structureSetting(p.slopeTile,'steerSpeed',75) : direction * (waterRide ? p.mounted.kind === 'dolphin' ? 310 : 210 : underwater ? 165 : p.mounted?.kind === 'quad' ? 330 : p.mounted ? 265 : 220)) * (p.wonderSlow > 0 ? .5 : 1);
+    const target = p.riftTime > 0 ? p.facing * 620 : (sliding ? p.slope * (underwater ? structureSetting(p.slopeTile,'waterSlideSpeed',150) : structureSetting(p.slopeTile,'slideSpeed',300)) + direction * structureSetting(p.slopeTile,'steerSpeed',75) : direction * (waterRide ? p.mounted.kind === 'dolphin' ? 310 : 210 : underwater ? 165 : p.mounted?.kind === 'quad' ? 330 : p.mounted ? 265 : 220)) * (p.wonderSlow > 0 ? .5 : 1);
     // Direction changes on foot should take effect this step, instead of first
     // spending ~100 ms braking in the old direction. Keep special locomotion
     // and the extra momentum of a vine launch on their existing acceleration.
@@ -1194,6 +1203,12 @@ export function stepGame(game, input, dt = 1 / 120, advanceWorld = true) {
     if (advanceWorld && enemy.kind !== 'centipede') updateEnemy(game, enemy, dt);
     if (advanceWorld && !['geyser','seaweed','moray','whale'].includes(enemy.kind)) seaCurrent(game,enemy,dt,move);
     if (game.state !== 'playing' || !enemy.alive || enemy.bubbled) continue;
+    if (p.riftTime > 0 && enemy.kind !== 'wonder' && enemy.kind !== 'crusher' && overlap(p, enemy) && (enemy.riftDashUntil || 0) <= game.time) {
+      enemy.riftDashUntil = game.time + .5;
+      hitEnemy(game, enemy, 'rift');
+      if (!enemy.alive) game.events.push('riftHit');
+      if (!enemy.alive) continue;
+    }
     if (enemy.kind === 'wonder') {
       meetWonderFoe(game,enemy);
       wonderFoeContact(game,enemy,previousBottom,hurt);

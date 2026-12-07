@@ -1,6 +1,6 @@
 // Browser-standard layout: positions stay the same across Xbox / PlayStation labels.
 export function emptyGamepadControls() {
-  return { left: false, right: false, jump: false, fire: false, mount: false, pipe: false };
+  return { left: false, right: false, jump: false, fire: false, special: false, mount: false, pipe: false };
 }
 
 export class GamepadInput {
@@ -24,6 +24,7 @@ export class GamepadInput {
       right: down(15) || pad.axes[0] > .25,
       jump: down(0),
       fire: down(2) || down(1),
+      special: down(5),
       mount: down(3),
       pipe: down(13) || pad.axes[1] > .5,
     };

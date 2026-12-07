@@ -155,5 +155,46 @@ export const CHARACTER_CATALOG = [
         "frame": "idle"
       }
     }
+  },
+  {
+    "id": "vesper",
+    "name": "Vesper",
+    "portrait": "gameplay/characters/vesper/images/portrait.png",
+    "views": {
+      "side": {
+        "poses": {
+          "idle": "gameplay/characters/vesper/images/platform/idle.png",
+          "side": "gameplay/characters/vesper/images/platform/side.png",
+          "run": "gameplay/characters/vesper/images/platform/run.png",
+          "jump": "gameplay/characters/vesper/images/platform/jump.png",
+          "victory": "gameplay/characters/vesper/images/platform/victory.png",
+          "land": "gameplay/characters/vesper/images/platform/land.png",
+          "ride": "gameplay/characters/vesper/images/platform/ride.png",
+          "run-1": "gameplay/characters/vesper/images/platform/run-1.png",
+          "run-2": "gameplay/characters/vesper/images/platform/run-2.png",
+          "run-3": "gameplay/characters/vesper/images/platform/run-3.png",
+          "run-4": "gameplay/characters/vesper/images/platform/run-4.png",
+          "dash": "gameplay/characters/vesper/images/platform/dash.png"
+        },
+        "frame": "side"
+      },
+      "front": {
+        "poses": {
+          "idle": "gameplay/characters/vesper/images/platform/idle.png",
+          "side": "gameplay/characters/vesper/images/platform/side.png",
+          "run": "gameplay/characters/vesper/images/platform/run.png",
+          "jump": "gameplay/characters/vesper/images/platform/jump.png",
+          "victory": "gameplay/characters/vesper/images/platform/victory.png",
+          "land": "gameplay/characters/vesper/images/platform/land.png",
+          "ride": "gameplay/characters/vesper/images/platform/ride.png",
+          "run-1": "gameplay/characters/vesper/images/platform/run-1.png",
+          "run-2": "gameplay/characters/vesper/images/platform/run-2.png",
+          "run-3": "gameplay/characters/vesper/images/platform/run-3.png",
+          "run-4": "gameplay/characters/vesper/images/platform/run-4.png",
+          "dash": "gameplay/characters/vesper/images/platform/dash.png"
+        },
+        "frame": "idle"
+      }
+    }
   }
 ];

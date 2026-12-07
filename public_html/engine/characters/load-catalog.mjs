@@ -23,6 +23,7 @@ export async function loadCharacterCatalog(readJSON) {
       if (!RUN_POSES.every(pose => Object.hasOwn(config.poses, pose))) fail('Geef alle vier de loopframes op: run-1, run-2, run-3 en run-4.');
       for (const pose of RUN_POSES) poses[pose] = image(config.poses[pose]);
     }
+    if (Object.hasOwn(config.poses || {}, 'dash')) poses.dash = image(config.poses.dash);
     return { id: folder, name: config.name.trim(), portrait, views: { side: { poses, frame: 'side' }, front: { poses, frame: 'idle' } } };
   }));
 }

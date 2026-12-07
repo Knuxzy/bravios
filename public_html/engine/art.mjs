@@ -1070,6 +1070,16 @@ export function drawWorld(ctx, level, { grid = true, game = null, time = 0, hove
     const playerIndex = game.players ? game.players.indexOf(p) : 0;
     const facing = visualFacing(game, p);
     const visualMount = p.mounted && game.reversed ? { ...p.mounted, facing: visualFacing(game, p.mounted) } : p.mounted;
+    if (p.riftTime > 0) {
+      ctx.save();
+      const trailX = p.x + (facing > 0 ? -8 : p.w + 8), trailY = p.y + p.h / 2;
+      for (let i = 0; i < 4; i++) {
+        ctx.globalAlpha = (1 - i * .2) * Math.min(1, p.riftTime * 8);
+        ctx.strokeStyle = i % 2 ? '#a58bff' : '#67fff0'; ctx.lineWidth = 5 - i;
+        ctx.beginPath(); ctx.moveTo(trailX - facing * i * 6, trailY - 13 + i * 2); ctx.lineTo(trailX - facing * (24 + i * 9), trailY - 9 + i * 3); ctx.stroke();
+      }
+      ctx.restore();
+    }
     if (p.rocketStage) drawPlayerRocket(ctx, p, facing, time, reducedMotion);
     if (p.parachute) drawParachute(ctx, p, p.character || character, time, reducedMotion);
     const column = Math.floor((p.x + p.w / 2) / TILE);
@@ -1102,7 +1112,7 @@ export function drawWorld(ctx, level, { grid = true, game = null, time = 0, hove
       if (isSeaMount(p.mounted)) hero(ctx,p.x-2,p.y-2,32,facing,p.shield,0,p.character||character,{appearance:p.appearance});
       else if (p.mounted) drawRider(ctx, visualMount, p.character || character, p.cat, { appearance: p.appearance, airborne: !p.grounded, moving: Math.abs(p.vx) > 10, time, reducedMotion });
       else if (p.cat) drawCat(ctx, p.x - 3, p.y - 4, facing, frame, p.instinct > 0, { airborne: !p.grounded, moving: Math.abs(p.vx) > 10, vy: p.vy, time, reducedMotion, landing: reducedMotion ? 0 : effects?.landings[playerIndex] || 0 });
-      else hero(ctx, p.x - 3 * (game.wonderland?.scale || 1), p.y - 4 * (game.wonderland?.scale || 1), 32 * (game.wonderland?.scale || 1), facing, p.shield, frame, p.character || character, { appearance: p.appearance, won: game.state === 'won', reducedMotion, speed: Math.abs(p.vx), running: p.grounded && Math.abs(p.vx) > 10 && !p.mounted, airborne: !p.grounded, time: reducedMotion ? 0 : time, landing: reducedMotion ? 0 : effects?.landings[playerIndex] || 0 });
+      else hero(ctx, p.x - 3 * (game.wonderland?.scale || 1), p.y - 4 * (game.wonderland?.scale || 1), 32 * (game.wonderland?.scale || 1), facing, p.shield, frame, p.character || character, { appearance: p.appearance, won: game.state === 'won', reducedMotion, speed: Math.abs(p.vx), running: p.grounded && Math.abs(p.vx) > 10 && !p.mounted, airborne: !p.grounded, dashing: p.riftTime > 0, time: reducedMotion ? 0 : time, landing: reducedMotion ? 0 : effects?.landings[playerIndex] || 0 });
       if (p.shellHelmet) drawShellHelmet(ctx, { ...p, facing, mounted: visualMount }, { airborne: !p.grounded, moving: Math.abs(p.vx) > 10, time, reducedMotion });
       if (p.rainbowShoes) RAINBOW_COLORS.forEach((color, i) => {
         rect(ctx, color, p.x + 1, p.y + p.h - 6 + i, 8, 1); rect(ctx, color, p.x + p.w - 9, p.y + p.h - 6 + i, 8, 1);
