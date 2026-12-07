@@ -1066,8 +1066,10 @@ export function stepGame(game, input, dt = 1 / 120, advanceWorld = true) {
   input = stepWonderMagic(game, input, dt, canOccupy);
   const specialPressed = !!input.special && !p.lastSpecial;
   p.lastSpecial = !!input.special;
-  if (specialPressed && p.character === 'vesper' && p.riftCooldown <= 0 && !p.mounted && p.respawn <= 0 && p.rocketStage !== 'flight') {
-    if (input.left !== input.right) p.facing = input.left ? -1 : 1;
+  const respawning = p.respawn > 0;
+  if (specialPressed && p.character === 'vesper' && p.riftCooldown <= 0 && !p.mounted && !respawning && p.rocketStage !== 'flight') {
+    const direction = Number(!!input.right) - Number(!!input.left);
+    if (direction) p.facing = direction;
     p.riftTime = .22; p.riftCooldown = 4.5; p.vx = p.facing * 620;
     p.invincible = Math.max(p.invincible, .30); p.grounded = false; p.jumpCut = false;
     game.events.push('rift');
